@@ -6,18 +6,22 @@ let users = [
   {
     id: 1,
     name: "yayi",
+    email: "yayi@gmail.com",
   },
   {
     id: 2,
     name: "fetty",
+    email: "fetty@gmail.com",
   },
   {
     id: 3,
     name: "mimi",
+    email: "mimi@gmail.com",
   },
   {
     id: 4,
     name: "minah",
+    email: "minah@gmail.com",
   },
 ];
 app.get("/", (req, res) => {
@@ -33,7 +37,7 @@ app.get("/users", (req, res) => {
 app.get("/users/:id", (req, res) => {
   const user = users.find((u) => u.id === parseInt(req.params.id));
   if (!user) {
-    return res.status(404).json({ mesage: "user not found" });
+    return res.status(404).json({ message: "user not found" });
   }
   res.json(user);
 });
@@ -41,16 +45,32 @@ app.get("/users/:id", (req, res) => {
 //create new user
 
 app.post("/users", (req, res) => {
-  if (!req.body || !req.body.name) {
-    return res.status(400).json({ message: "Name is required" });
+  let { name, email } = req.body;
+  if (!name || !email) {
+    return res.status(400).json({ message: "Name and Email is required" });
   }
   const newUser = {
-    id: users.length + 1,
-    name: req.body.name,
+    id: users.length ? users[users.length - 1].id : 1,
+    name,
+    email,
   };
 
   users.push(newUser);
   res.status(201).json(newUser);
+});
+
+//update
+app.put("/users/:id", (req, res) => {
+  const user = users.find((u) => u.id === parseInt(req.params.id));
+  if (!user) {
+    return res.status(404).json({
+      message: "user not found",
+    });
+  }
+  const { name, email } = req.body;
+  if (name) user.name = name;
+  if (email) user.email = email;
+  res.json(user);
 });
 app.listen(port, () => {
   console.log(`server is running on port ${port}`);
